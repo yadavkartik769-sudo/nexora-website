@@ -24,7 +24,7 @@
 </div>
 </section></main><div class="footer">NEXORA · Identify. Improve. Transform. · Private staff workspace</div>
 <script type="module">
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.45.1';
 const supabase=createClient('https://ekotrwjrfagubiumburz.supabase.co','sb_publishable_MBua7m7D_EtVkBYxYWuyGg_aNn1k7SO');
 const $=id=>document.getElementById(id);let currentUser=null,companies=[],projects=[],tasks=[],contacts=[],assessments=[],problems=[],plans=[],kpis=[],meetings=[],staff=[],visits=[];
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
