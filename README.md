@@ -20,7 +20,7 @@ The workspace uses the Supabase project configured in the browser client. Its br
 The live database was inspected on 2027-01-01:
 - RLS is enabled on all public tables.
 - Workspace data policies require an active NEXORA staff profile.
-- Website visits permit constrained anonymous inserts; reads are staff-only.
+- Website visits permit constrained anonymous inserts; reads are restricted to active owners/admins.
 - The owner profile is linked to the configured owner auth account.
 
 Do not replace these policies with broad `TO authenticated` policies. Any future schema or policy changes must be tested against both anonymous and signed-in users. Keep role assignment restricted to trusted admin-side operations.
