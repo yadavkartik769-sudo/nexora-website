@@ -1,0 +1,38 @@
+name: NEXORA availability checks
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexora-availability
+  cancel-in-progress: true
+
+jobs:
+  check-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public homepage
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --location --max-time 25 --output /tmp/home.html --write-out '%{http_code}' https://nexora-q0l2.onrender.com/)"
+          echo "Homepage HTTP status: $code"
+          test "$code" = "200"
+          grep -qi "NEXORA" /tmp/home.html
+      - name: Check business health-check page
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --location --max-time 25 --output /dev/null --write-out '%{http_code}' https://nexora-q0l2.onrender.com/health-check.html)"
+          echo "Health-check page HTTP status: $code"
+          test "$code" = "200"
+      - name: Check lightweight health endpoint
+        run: |
+          set -euo pipefail
+          body="$(curl --silent --show-error --location --max-time 15 --fail https://nexora-q0l2.onrender.com/health)"
+          echo "Health endpoint response: $body"
+          test "$body" = "ok"
