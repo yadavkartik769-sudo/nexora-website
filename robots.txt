@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /workspace.html
+Disallow: /owner/
+
+Sitemap: https://nexora-q0l2.onrender.com/sitemap.xml
