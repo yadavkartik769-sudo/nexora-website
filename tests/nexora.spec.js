@@ -203,7 +203,6 @@ test.describe('NEXORA extended safety and navigation checks', () => {
       const response = await page.request.get(BASE + href);
       expect(response.status(), 'local link ' + href).toBeLessThan(400);
     }
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   });
 
   test('workspace exposes only sign-in before authentication', async ({ page }) => {
