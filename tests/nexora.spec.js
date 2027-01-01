@@ -170,3 +170,48 @@ test.describe('NEXORA public user journeys', () => {
     await expect(page.locator('#login')).toBeVisible();
   });
 });
+
+
+test.describe('NEXORA extended safety and navigation checks', () => {
+  test('workspace rejects invalid credentials and never reveals dashboard', async ({ page }) => {
+    await page.goto(BASE + '/owner/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.locator('#email').fill('nexora-test-invalid@example.invalid');
+    await page.locator('#password').fill('Invalid-NEXORA-Test-Password-2027!');
+    await page.locator('#login').click();
+    await expect(page.locator('#authMsg')).not.toContainText('Signing in', { timeout: 15000 });
+    await expect(page.locator('#auth')).toBeVisible();
+    await expect(page.locator('#app')).toBeHidden();
+    await expect(page.locator('#welcome')).toBeEmpty();
+  });
+
+  test('public pages load without uncaught browser errors', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    for (const path of ['/', '/health-check.html', '/owner/']) {
+      const response = await page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      expect(response && response.status(), path + ' HTTP response').toBeLessThan(400);
+    }
+    expect(errors, 'uncaught JavaScript errors').toEqual([]);
+  });
+
+  test('homepage contact and safety links have valid destinations', async ({ page }) => {
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await expect(page.locator('a.whatsapp-cta')).toHaveAttribute('href', /^https:\/\/wa\.me\/918278007748/);
+    await expect(page.locator('#contactForm')).toBeAttached();
+    const localLinks = await page.locator('a[href^="/"]').evaluateAll(links => links.map(a => a.getAttribute('href')));
+    for (const href of [...new Set(localLinks)]) {
+      const response = await page.request.get(BASE + href);
+      expect(response.status(), 'local link ' + href).toBeLessThan(400);
+    }
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  });
+
+  test('workspace exposes only sign-in before authentication', async ({ page }) => {
+    await page.goto(BASE + '/owner/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await expect(page.locator('#auth')).toBeVisible();
+    await expect(page.locator('#app')).toBeHidden();
+    await expect(page.locator('input#password')).toHaveAttribute('type', 'password');
+    await expect(page.locator('input#email')).toHaveAttribute('type', 'email');
+    await expect(page.locator('button#login')).toBeEnabled();
+  });
+});
