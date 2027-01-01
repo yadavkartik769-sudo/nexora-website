@@ -250,8 +250,7 @@ const translations={
 let lang="en";try{lang=localStorage.getItem("nexora_site_language")==="hi"?"hi":"en"}catch(e){}
 function apply(){
  rich.forEach(n=>{n.innerHTML=lang==="hi"?n.dataset.hiHtml:n.dataset.enHtml});
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(n=>{const p=n.parentElement;if(!p||p.closest("script,style,[data-en-html][data-hi-html],[lang='hi']"))return;const original=n.__nexoraEnglish??n.nodeValue.trim();if(!n.__nexoraEnglish)n.__nexoraEnglish=original;const translated=translations[original];if(translated)n.nodeValue=n.nodeValue.replace(original,lang==="hi"?translated:original)});
+ document.querySelectorAll("body *").forEach(el=>{if(el.children.length!==0||el.closest("script,style,[data-en-html][data-hi-html],[lang='hi']"))return;const current=el.textContent.trim();if(!el.dataset.nexoraEnglishText)el.dataset.nexoraEnglishText=current;const english=el.dataset.nexoraEnglishText;const translated=translations[english];if(translated)el.textContent=lang==="hi"?translated:english});
  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{const en=n.dataset.enPlaceholder??n.placeholder;if(!n.dataset.enPlaceholder)n.dataset.enPlaceholder=en;const hi=translations[en];if(hi)n.placeholder=lang==="hi"?hi:en});
  document.documentElement.lang=lang;document.body.classList.toggle("show-hindi",lang==="hi");
  b.textContent=lang==="en"?"हिन्दी":"English";b.setAttribute("aria-label",lang==="en"?"हिंदी में बदलें":"Switch to English");b.setAttribute("aria-pressed",String(lang==="hi"));
