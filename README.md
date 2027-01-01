@@ -47,3 +47,8 @@ Email: nexora11104@gmail.com
 - The workspace remains excluded from search indexing.
 - Clarity, Google Search Console and Google Business Profile require account ownership/verification and project/property IDs. They are not enabled until those account-side steps are completed.
 - Supabase Free projects may pause after a week of low activity. Scheduled synthetic traffic is not a guarantee; monitor Supabase warning emails and use real application activity, or upgrade for guaranteed no inactivity pausing.
+
+
+## Automated availability checks
+
+GitHub Actions checks the public homepage, business health-check page and `/health` endpoint every 15 minutes, and can also be run manually from the Actions tab. GitHub scheduled workflows are best-effort (not a guaranteed 15-minute SLA); configure GitHub notifications for workflow failures. This checks public HTTP availability only, not Supabase database health.
