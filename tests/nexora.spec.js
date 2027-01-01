@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const BASE = process.env.NEXORA_BASE_URL || 'https://nexora-q0l2.onrender.com';
 const WIDTHS = [320, 360, 375, 390, 414, 430, 480, 560, 600, 620, 650, 760, 768, 820, 850, 900, 1024, 1280, 1366, 1440, 1600, 1920, 2560];
 
-async function checkResponsive(page, path, label) {
+async function checkResponsive(page, path, label, languageSelector) {
   await page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
@@ -15,18 +15,28 @@ async function checkResponsive(page, path, label) {
     }));
     expect(metrics.document, label + ' horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(width + 2);
     expect(metrics.body, label + ' body overflow at ' + width + 'px').toBeLessThanOrEqual(width + 2);
+    if (languageSelector) {
+      const toggle = page.locator(languageSelector);
+      await toggle.click();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+      const hindiMetrics = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
+      expect(hindiMetrics.document, label + ' Hindi horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(width + 2);
+      expect(hindiMetrics.body, label + ' Hindi body overflow at ' + width + 'px').toBeLessThanOrEqual(width + 2);
+      await toggle.click();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    }
   }
 }
 
 test.describe('NEXORA responsive viewport coverage', () => {
   test('public homepage: 23 viewport widths from 320px to 2560px', async ({ page }) => {
-    await checkResponsive(page, '/', 'homepage');
+    await checkResponsive(page, '/', 'homepage', '#languageToggle');
     await expect(page.locator('h1').first()).toBeVisible();
     await expect(page.locator('#contactForm')).toBeAttached();
   });
 
   test('Health Check: 23 viewport widths from 320px to 2560px', async ({ page }) => {
-    await checkResponsive(page, '/health-check.html', 'health-check');
+    await checkResponsive(page, '/health-check.html', 'health-check', '#healthLanguage');
     await expect(page.locator('#questions .q')).toHaveCount(40);
     await expect(page.locator('#generate')).toBeVisible();
   });
@@ -112,6 +122,44 @@ test.describe('NEXORA public user journeys', () => {
     await expect.poll(() => page.evaluate(() => localStorage.getItem('nexora_analytics_choice_v2'))).toBe('no');
     await page.locator('#analyticsPreferences').click();
     await expect(banner).toBeVisible();
+    await context.close();
+  });
+
+  test('valid contact form safely prepares the WhatsApp handoff', async ({ page }) => {
+    await page.route('https://wa.me/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp handoff intercepted for test</title>' }));
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#analyticsDecline').click();
+    await page.locator('#contactForm [name="name"]').fill('Amit Sharma');
+    await page.locator('#contactForm [name="business"]').fill('NEXORA Test Services');
+    await page.locator('#contactForm [name="phone"]').fill('9876543210');
+    await page.locator('#contactForm [name="city"]').fill('Bahadurgarh');
+    await page.locator('#contactForm [name="message"]').fill('I want to discuss operations improvement and business growth.');
+    await page.locator('#contactForm button[type="submit"][value="whatsapp"]').click();
+    await expect(page).toHaveURL(/wa\.me\/918278007748/);
+    const message = new URL(page.url()).searchParams.get('text');
+    expect(message).toContain('Name: Amit Sharma');
+    expect(message).toContain('Business: NEXORA Test Services');
+    expect(message).toContain('City: Bahadurgarh');
+  });
+
+  test('mobile touch interactions work on the homepage and Health Check', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+    const page = await context.newPage();
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#menuToggle').tap();
+    await expect(page.locator('#mainLinks')).toBeVisible();
+    await page.locator('#languageToggle').tap();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+    await page.locator('#languageToggle').tap();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    await page.goto(BASE + '/health-check.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('#clarityDecline').tap();
+    for (let question = 0; question < 6; question++) {
+      await page.locator('input[name="q0-' + question + '"][value="2"]').tap();
+    }
+    await page.locator('#generate').tap();
+    await expect(page.locator('#result')).toContainText('Management');
     await context.close();
   });
 
