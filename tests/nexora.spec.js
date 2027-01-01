@@ -75,6 +75,8 @@ test.describe('NEXORA public user journeys', () => {
     test.setTimeout(90000);
     await page.goto(BASE + '/health-check.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await expect(page.locator('#questions .q')).toHaveCount(40);
+    await page.locator('#clarityDecline').click();
+    await expect(page.locator('#clarityConsentNotice')).toBeHidden();
     for (let question = 0; question < 6; question++) {
       await page.locator('input[name="q0-' + question + '"][value="2"]').check();
     }
