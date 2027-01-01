@@ -36,3 +36,14 @@ Do not replace these policies with broad `TO authenticated` policies. Any future
 
 Phone / WhatsApp: +91 82780 07748  
 Email: nexora11104@gmail.com
+
+
+## Operations, SEO and external setup
+
+- `/health` is a static availability marker for external uptime monitors; it does not run database diagnostics.
+- `robots.txt`, `sitemap.xml`, a custom `404.html`, and `favicon.svg` are included.
+- The public site has canonical/Open Graph metadata and Organization structured data for NEXORA.
+- The owner workspace uses Supabase Auth password sign-in plus an active staff-profile role check. Never add a password or Supabase secret/service-role key to frontend files.
+- The workspace remains excluded from search indexing.
+- Clarity, Google Search Console and Google Business Profile require account ownership/verification and project/property IDs. They are not enabled until those account-side steps are completed.
+- Supabase Free projects may pause after a week of low activity. Scheduled synthetic traffic is not a guarantee; monitor Supabase warning emails and use real application activity, or upgrade for guaranteed no inactivity pausing.
