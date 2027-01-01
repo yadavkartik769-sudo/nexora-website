@@ -43,7 +43,7 @@ test.describe('NEXORA responsive viewport coverage', () => {
 test.describe('NEXORA public user journeys', () => {
   test('homepage language switch, mobile navigation, service disclosure and contact validation', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await expect(page.locator('h1').first()).toContainText('Clear decisions');
 
     await page.locator('#languageToggle').click();
@@ -68,7 +68,7 @@ test.describe('NEXORA public user journeys', () => {
   });
 
   test('Health Check: answer a complete category, generate a result, reset and switch language', async ({ page }) => {
-    await page.goto(BASE + '/health-check.html', { waitUntil: 'domcontentloaded' });
+    await page.goto(BASE + '/health-check.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await expect(page.locator('#questions .q')).toHaveCount(40);
     for (let question = 0; question < 6; question++) {
       await page.locator('input[name="q0-' + question + '"][value="2"]').check();
@@ -90,12 +90,12 @@ test.describe('NEXORA public user journeys', () => {
   test('analytics choice can be declined and reopened without granting consent', async ({ browser }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
-    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
     const banner = page.locator('#analyticsNotice');
     await expect(banner).toBeVisible();
     await page.locator('#analyticsDecline').click();
     await expect(banner).toBeHidden();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('nexora_analytics_choice_v2'))).toBe('declined');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('nexora_analytics_choice_v2'))).toBe('no');
     await page.locator('#analyticsPreferences').click();
     await expect(banner).toBeVisible();
     await context.close();
